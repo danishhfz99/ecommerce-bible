@@ -62,7 +62,7 @@ h1 .red{color:var(--red)}
 /* FILTER BAR */
 .bar{position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -22px 26px;padding:12px 22px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
 .fg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.fg>span{font:600 10.5px Unbounded;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.fg>span{font:600 11px Unbounded;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-right:4px}
 .chip{font:700 13px "DM Sans";min-height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:all .25s cubic-bezier(.2,1.4,.4,1)}
 .chip:hover{border-color:var(--red);transform:translateY(-2px)}
 .chip.on{background:var(--red);color:var(--bg);border-color:var(--red);animation:pop .4s}
@@ -373,7 +373,7 @@ tr.sel td{background:var(--pale)}
 
 <script>
 const DEFAULT_ROWS = [["2026-12-20","SHIPPED","KA","RE23-G",208,349,150],["2026-12-20","SHIPPED","KA","RE85-G",304,449,246],["2026-12-20","SHIPPED","KL","RB35-G",299,449,241],["2026-12-20","SHIPPED","MH","RB05-G",365,599,307],["2026-12-21","SHIPPED","AP","RE85-G",285,449,227],["2026-12-21","CANCELLED","AP","RB09-G",182,349,124],["2026-12-22","SHIPPED","TS","RB27-G",289,599,231],["2026-12-22","SHIPPED","UP","RB10-G",299,449,241],["2026-12-22","SHIPPED","DL","RB10-G",299,449,241],["2026-12-22","SHIPPED","MH","RB15-G",329,449,271],["2026-12-22","SHIPPED","TS","RB16-G",291,449,233],["2026-12-22","SHIPPED","DL","RE85-G",285,449,227],["2026-12-23","SHIPPED","KA","RB27-G",289,599,231],["2026-12-23","SHIPPED","RJ","RE23-G",208,349,150],["2026-12-23","SHIPPED","KL","RE23-G",208,349,150],["2026-12-23","SHIPPED","WB","RB10-G",299,449,241],["2026-12-23","SHIPPED","BR","RE23-G",208,349,150],["2026-12-23","SHIPPED","BR","RE23-G",208,349,150],["2026-12-23","CANCELLED","BR","RE85-G",290,449,232],["2026-12-23","SHIPPED","JH","RB27-G",289,599,231],["2026-12-23","SHIPPED","KA","RB09-G",182,349,124],["2026-12-23","SHIPPED","KA","RB35-G",291,449,233],["2026-12-23","SHIPPED","TS","RB09-G",182,349,124],["2026-12-23","SHIPPED","JH","RB35-G",291,449,233],["2026-12-24","SHIPPED","KA","RB35-G",291,449,233],["2026-12-24","PENDING","MH","RB09-G",182,349,124],["2026-12-24","PENDING","MP","RB35-G",291,449,233],["2026-12-25","PENDING","UP","RE85-G",290,449,232],["2026-12-25","PENDING","JK","RB16-G",296,449,238],["2026-12-25","PENDING","TG","RB35-G",291,449,233],["2026-12-25","PENDING","KA","RB35-G",291,449,233],["2026-12-25","PENDING","BR","RE15-G",199,349,141],["2026-12-25","PENDING","MH","RB27-G",294,599,236],["2026-12-25","PENDING","MP","RB35-G",291,449,233]];
-const DEFAULT_LABEL = "Data: Myntra orders · 20 Dec 2026 – 25 Dec 2026 · updated 26 Dec 2026, 6:54 PM";
+const DEFAULT_LABEL = "Data: Myntra orders · 20 Dec 2026 – 25 Dec 2026 · updated 26 Dec 2026, 6:57 PM";
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- hero text animation ---------- */
