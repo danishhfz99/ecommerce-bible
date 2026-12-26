@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-09T19:16:01.227Z",
         "reason": "user confirmed: Danish reviewed the cleaned-up design on 10 Dec 2026 and asked to restore the original Riga dashboard look"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "C:/Users/danis/riga-meesho-analysis/src/myntra-template.html"
+        ],
+        "createdAt": "2026-12-26T13:17:08.121Z",
+        "reason": "Danish rejected the toned-down Meesho dashboard and asked to keep the original lively design with glows (memory meesho-dashboard-design-keep); Myntra page copies it"
       }
     ]
   }

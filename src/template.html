@@ -38,6 +38,12 @@ h1 .red{color:var(--red)}
 .month path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.4s 1.6s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .meta{color:var(--mute);margin-top:22px;font-size:14px;opacity:0;animation:fadeUp .8s 2s forwards}
+.hero>nav.tabs{position:absolute;top:22px;right:22px;z-index:5;display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:#ffffffe6;backdrop-filter:blur(8px);opacity:0;animation:fadeUp .8s .2s forwards}
+.tabs a{font:700 11px Unbounded;letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;border-radius:99px;color:var(--ink);text-decoration:none;transition:background .25s,color .25s}
+.tabs a.on{background:var(--red);color:#fff;box-shadow:0 6px 18px #9d223640}
+.tabs a:not(.on):hover{background:var(--pale);color:var(--red)}
+.tabs a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:700px){.hero>nav.tabs{position:relative;top:auto;right:auto;margin:0 0 18px}}
 .seal{position:absolute;right:40px;bottom:24px;width:190px;height:190px;z-index:1}
 .seal svg{width:100%;height:100%;animation:spin 24s linear infinite}
 .seal text{font:600 13px Unbounded;letter-spacing:.32em;fill:var(--red)}
@@ -186,6 +192,7 @@ tr.sel td{background:var(--pale)}
 <div class="wrap">
 <header class="hero">
   <canvas id="fx" aria-hidden="true"></canvas>
+  __TABS__
   <div class="seal" aria-hidden="true">
     <svg viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath id="sealTxt" href="#cp" textLength="480" lengthAdjust="spacing">RIGA · MEESHO · SNAPSHOT · DECEMBER · </textPath></text></svg>
     <div class="core" id="sealNum">0</div>

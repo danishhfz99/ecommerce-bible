@@ -6,7 +6,7 @@ param([string]$Csv, [switch]$NoPush, [string]$Inventory, [ValidateSet("main","fr
 $ErrorActionPreference = "Stop"
 $srcRepo = Split-Path $PSScriptRoot -Parent          # the design (template) always comes from here
 $configs = @{
-  main      = @{ repo = $srcRepo; from = ""; url = "https://danishhfz99.github.io/riga-meesho-bible/"
+  main      = @{ repo = $srcRepo; from = ""; url = "https://danishhfz99.github.io/ecommerce-bible/"
                  eyebrow = "RIGA · Meesho · Sales Intelligence"; title = "Meesho Snapshot - Riga" }
   franchise = @{ repo = (Join-Path (Split-Path $srcRepo -Parent) "riga-meesho-franchise"); from = "2026-12-01"; url = "https://danishhfz99.github.io/riga-meesho-franchise/"
                  eyebrow = "RIGA · Meesho · Franchise Partnership · from 1 Dec 2026"; title = "Meesho Snapshot - Riga · Franchise" }
@@ -183,7 +183,7 @@ if ($Dashboard -eq "franchise") {
 $from =& $fmt $all[0].date; $to = & $fmt $all[-1].date
 $label = "Data: Meesho orders · $from – $to · updated $((Get-Date).ToString('d MMM yyyy, h:mm tt'))"
 $tpl = [IO.File]::ReadAllText((Join-Path $srcRepo "src\template.html"))
-$html = $tpl.Replace("__PREV_INV__", $prevInvJson).Replace("__INV__", $invJson).Replace("__PREV_UE__", $prevUeJson).Replace("__UE__", $ueJson).Replace("__PREV_ROWS__", $prevJson).Replace("__PREV_LABEL__", $prevLabel).Replace("__FC_PRE__", $fcPreJson).Replace("__ROWS__", $json).Replace("__LABEL__", $label).Replace("__FROM__", $cfg.from).Replace("__EYEBROW__", $cfg.eyebrow).Replace("__DOCTITLE__", $cfg.title)
+$html = $tpl.Replace("__PREV_INV__", $prevInvJson).Replace("__INV__", $invJson).Replace("__PREV_UE__", $prevUeJson).Replace("__UE__", $ueJson).Replace("__PREV_ROWS__", $prevJson).Replace("__PREV_LABEL__", $prevLabel).Replace("__FC_PRE__", $fcPreJson).Replace("__ROWS__", $json).Replace("__LABEL__", $label).Replace("__FROM__", $cfg.from).Replace("__EYEBROW__", $cfg.eyebrow).Replace("__DOCTITLE__", $cfg.title).Replace("__TABS__", $(if ($Dashboard -eq "main") { '<nav class="tabs" aria-label="Marketplace"><a class="on" href="./" aria-current="page">Meesho</a><a href="myntra/">Myntra</a></nav>' } else { "" }))
 [IO.File]::WriteAllText((Join-Path $repo "index.html"), $html, (New-Object Text.UTF8Encoding $false))
 
 # summary for Claude to explain
@@ -201,7 +201,7 @@ Write-Output "TOP_STATES:"; $all | Group-Object state | Sort-Object Count -Desce
 if (-not $NoPush) {
   $ErrorActionPreference = "Continue"   # git writes progress to stderr; don't treat it as failure
   Push-Location $repo
-  if ($Dashboard -eq "main") { git add index.html src scripts assets .gitignore } else { git add index.html assets .gitignore }
+  if ($Dashboard -eq "main") { git add index.html src scripts assets .gitignore; if (Test-Path myntra) { git add myntra } } else { git add index.html assets .gitignore }
   git commit -q -m "Data update $((Get-Date).ToString('yyyy-MM-dd')): $($all.Count) orders ($new new)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   cmd /c "git push -q 2>&1"
   if ($LASTEXITCODE -ne 0) { Write-Output "PUSH_FAILED"; Pop-Location; exit 1 }
