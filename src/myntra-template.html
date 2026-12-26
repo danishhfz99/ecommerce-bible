@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__DOCTITLE__</title>
+<meta name="claude:search" content="Riga Myntra sales dashboard: orders, states, SKUs, profit per piece after Myntra fee, GST, product cost and ads.">
 <link rel="icon" type="image/png" href="assets/riga-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet">
@@ -152,6 +153,8 @@ details summary{cursor:pointer;font:600 14px Unbounded;color:var(--red);padding:
 .reveal.in{opacity:1;transform:none}
 .card.reveal.in:hover{transform:translateY(-4px)}
 footer{margin-top:60px;color:var(--mute);font-size:13px;text-align:center}
+.uenote{background:var(--pale);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14px;color:var(--ink)}
+.adacc{display:grid;gap:12px}.adacc .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}.adacc .row b{font:800 20px Unbounded}.adacc .fill{height:12px;border-radius:99px;background:var(--pale);overflow:hidden}.adacc .fill i{display:block;height:100%;background:var(--red);border-radius:99px}
 .gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px;font-size:14px;color:var(--mute)}
 .gloss b{color:var(--ink)}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px}
@@ -216,23 +219,35 @@ tr.sel td{background:var(--pale)}
 
 <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
 
-<div class="sec reveal"><span class="num">00</span><h3>Where the <span class="serif">money</span> goes</h3><span class="lineg"></span></div>
+<div class="sec reveal"><span class="num">00</span><h3>What Riga <span class="serif">really</span> keeps</h3><span class="lineg"></span></div>
+<p class="uenote reveal" id="ueNote"></p>
 <div class="grid">
   <div class="card c7 reveal">
-    <h2>From MRP to your payout</h2>
-    <p class="q">Start at the full MRP of every order. Each step shows what gets taken away, until what Riga actually receives. Lost orders (cancelled, returned) are left out.</p>
+    <h2>From selling price to profit</h2>
+    <p class="q">All pieces sold, added up. Start at what customers paid, then take away Myntra's fee (shipping is inside it), GST, the product cost and the ads.</p>
     <div id="money"></div>
   </div>
   <div class="card c5 reveal">
-    <h2>Every ₹100 of MRP</h2>
-    <p class="q">How ₹100 of MRP splits up: the discount the customer gets, what Myntra keeps, and what Riga gets.</p>
-    <div class="legend"><span><i style="background:#d9c6c9"></i>Discount</span><span><i style="background:var(--org)"></i>Myntra keeps</span><span><i style="background:var(--red)"></i>Riga gets</span></div>
+    <h2>Every ₹100 of selling price</h2>
+    <p class="q">Where each ₹100 a customer pays ends up.</p>
+    <div class="legend"><span><i style="background:var(--org)"></i>Myntra fee</span><span><i style="background:#d9c6c9"></i>GST + TCS</span><span><i style="background:#c0566a"></i>Product cost</span><span><i style="background:var(--pend)"></i>Ads</span><span><i style="background:var(--ok)"></i>Profit</span></div>
     <div id="donut"></div>
   </div>
   <div class="card c12 reveal">
-    <h2>Payout per SKU</h2>
-    <p class="q">For each product: the MRP, what the customer paid on average, and what Riga gets per piece. Longer bar = more money to Riga per piece.</p>
+    <h2>Profit per piece, by product</h2>
+    <p class="q">Each bar is one piece at its average selling price, split into where the money goes. Green = profit left. If the bar runs past the black price line, the product <b style="color:var(--bad)">loses money</b> on every piece.</p>
+    <div class="legend"><span><i style="background:var(--org)"></i>Myntra fee</span><span><i style="background:#d9c6c9"></i>GST + TCS</span><span><i style="background:#c0566a"></i>Product cost</span><span><i style="background:var(--pend)"></i>Ads per piece</span><span><i style="background:var(--ok)"></i>Profit</span></div>
     <div id="paysku"></div>
+  </div>
+  <div class="card c7 reveal">
+    <h2>Ad spend by product</h2>
+    <p class="q">What each product's ads cost this month, and the ad cost for each piece it actually sold. Red = the ads cost more than the product earns before ads.</p>
+    <div id="adsku"></div>
+  </div>
+  <div class="card c5 reveal">
+    <h2>The ad account</h2>
+    <p class="q">From the Myntra Ads dashboard.</p>
+    <div id="adacc"></div>
   </div>
 </div>
 
@@ -307,15 +322,10 @@ tr.sel td{background:var(--pale)}
     <p class="q">Share of each SKU's orders that were cancelled, returned or came back (RTO). Bigger dot = more orders (more reliable). The dashed line is the overall average.</p>
     <div id="cancel"></div>
   </div>
-  <div class="card c6 reveal">
+  <div class="card c12 reveal">
     <h2>Price vs demand</h2>
     <p class="q">Each bubble is a SKU. Left-right = price. Up-down = orders. Bubble size = total value.</p>
     <div id="price"></div>
-  </div>
-  <div class="card c6 reveal">
-    <h2>Discount per SKU</h2>
-    <p class="q">For each SKU, the average discount off MRP that the customer got. Bigger discounts can bring orders, but they also cut what you earn.</p>
-    <div id="discsku"></div>
   </div>
   <div class="card c12 reveal">
     <h2>State × SKU heat grid</h2>
@@ -356,10 +366,10 @@ tr.sel td{background:var(--pale)}
   <div class="card c12 reveal">
     <h2>Words used here</h2>
     <div class="gloss" style="margin-top:12px">
-      <div><b>MRP</b>: the full printed price on the listing, before any discount.</div>
-      <div><b>Customer paid</b>: the "final amount" in the Myntra file, which is MRP minus the discount. This is the <b>value (₹)</b> used across this page.</div>
+      <div><b>Selling price</b>: what the customer actually paid on Myntra (after any discount). Profit starts from here, not from MRP.</div>
+      <div><b>Customer paid</b>: the "final amount" in the Myntra file, the same as selling price. This is the <b>value (₹)</b> used across this page.</div>
       <div><b>Payout</b>: the "seller price" in the Myntra file. This is what Riga gets for the order, before our own costs (product, packing).</div>
-      <div><b>Myntra keeps</b>: customer paid minus payout. It covers Myntra commission, shipping and fees.</div>
+      <div><b>Myntra fee</b>: customer paid minus payout, about ₹63 an order. Shipping is inside it; commission is 0% for now.</div><div><b>GST + TCS</b>: 3% GST is already inside the selling price and goes to the government. TCS (about 0.5%) is tax Myntra holds back; it can be claimed back later.</div><div><b>Product cost</b>: Column U (total cost) of the newest row for that SKU in the Riga Product Master.</div><div><b>Ads per piece</b>: that product's ad spend this month ÷ pieces sold.</div><div><b>Profit per piece</b>: selling price − Myntra fee − GST/TCS − product cost − ads per piece.</div>
       <div><b>Live / kept orders</b>: every order except cancelled, returned and RTO ones.</div>
       <div><b>Lost rate</b>: (cancelled + returned + RTO) ÷ all orders. <b>Returned</b> = the customer sent it back after delivery. <b>RTO</b> = "return to origin": the parcel came back undelivered.</div>
       <div><b>AOV</b>: average order value, which is total value ÷ number of orders.</div>
@@ -492,7 +502,7 @@ function seal(){const el=document.getElementById("sealNum");d3.select(el).transi
 function ticker(){
   const n=ALL.length,val=d3.sum(ALL,r=>r.val),c=ALL.filter(r=>LOST(r.stat)).length,live=ALL.filter(r=>!LOST(r.stat)),pay=d3.sum(live,r=>r.pay),mrp=d3.sum(ALL,r=>r.mrp);
   const sk=d3.rollups(ALL,v=>v.length,r=>r.sku).sort((a,b)=>b[1]-a[1])[0]||["—",0], st=d3.rollups(ALL,v=>v.length,r=>r.state).sort((a,b)=>b[1]-a[1])[0]||["—",0];
-  const items=[[n,"orders"],[inr(val),"customers paid"],[inr(pay),"your payout (kept orders)"],[pct(mrp?1-val/mrp:0),"average discount"],[sk[0],`hero SKU · ${sk[1]} orders`],[st[0],`top state · ${st[1]} orders`],[inr(val/n),"average order"],(()=>{const c=d3.rollups(ALL,v=>v.length,r=>r.cat).sort((a,b)=>b[1]-a[1])[0]||["—",0];return [c[0],`top category · ${pct(c[1]/n)}`];})(),[pct(c/n),"lost (cancelled + returned)"],[new Set(ALL.map(r=>r.state)).size,"states reached"]];
+  const items=[[n,"orders"],[inr(val),"customers paid"],[inr(pay),"your payout (kept orders)"],...(UE?[[minr(ueTot.p),"profit after ads (payment report)"]]:[]),[sk[0],`hero SKU · ${sk[1]} orders`],[st[0],`top state · ${st[1]} orders`],[inr(val/n),"average order"],(()=>{const c=d3.rollups(ALL,v=>v.length,r=>r.cat).sort((a,b)=>b[1]-a[1])[0]||["—",0];return [c[0],`top category · ${pct(c[1]/n)}`];})(),[pct(c/n),"lost (cancelled + returned)"],[new Set(ALL.map(r=>r.state)).size,"states reached"]];
   const html=items.map(([a,b])=>`<span><b>${a}</b> &nbsp;${b}</span><span>✦</span>`).join("");
   document.getElementById("tick").innerHTML=html+html;
 }
@@ -537,7 +547,7 @@ function kpis(rows){
     ["Customers paid",val,inr,`all orders, before losses`],
     ["Your payout",pay,inr,`kept orders only · ${pct(livePaid?pay/livePaid:0)} of what they paid`],
     ["Payout per order",live.length?pay/live.length:0,inr,`avg customer paid ${inr(orders?val/orders:0)}`],
-    ["Avg discount",mrp?1-val/mrp:0,pct,`off MRP · MRP total ${inr(mrp)}`],
+    ["Profit after ads",UE?ueTot.p:0,minr,UE?`all ${ueTot.n} pieces · ${minr(ueTot.p/ueTot.n)} a piece · before ads ${minr(ueTot.pre)}`:"no payment report yet"],
     ["Lost rate",rows.length?canc.length/rows.length:0,pct,`${rows.filter(r=>r.stat==="CANCELLED").length} cancelled · ${rows.filter(r=>isRTO(r.stat)).length} returned / RTO`],
     ["Delivered",rows.filter(r=>isDel(r.stat)).length,v=>Math.round(v),`${rows.filter(r=>r.stat==="SHIPPED").length} on the way · ${rows.filter(r=>r.stat==="PENDING"||r.stat==="PACKED").length} not shipped yet`],
     ["States reached",states,v=>Math.round(v),`out of 36 states & UTs`]];
@@ -673,36 +683,85 @@ function cats(rows){
   c.on("mousemove",(e,d)=>showTip(e,d.k,[[mLabel(),fmtM(d.v)],["Share",pct(d.share)],["Avg order",inr(d.aov)],["Lost rate",pct(d.cr)]])).on("mouseleave",hideTip);
   c.each(function(d,i){const n=this;if(!n.classList.contains("in"))setTimeout(()=>n.classList.add("in"),150+i*160);});
 }
-/* money split of kept orders: discount / Myntra keeps / Riga payout */
-function splitOf(rows){const k=rows.filter(r=>!LOST(r.stat)),mrp=d3.sum(k,r=>r.mrp),paid=d3.sum(k,r=>r.val),pay=d3.sum(k,r=>r.pay);return{n:k.length,mrp,paid,pay,disc:Math.max(0,mrp-paid),myn:Math.max(0,paid-pay)};}
-function donut(rows){
-  const w=W("donut"), h=270, r=Math.min(w,h)/2-10, s=splitOf(rows);
-  const data=[{k:"Discount",v:s.disc,c:"#d9c6c9"},{k:"Myntra keeps",v:s.myn,c:"var(--org)"},{k:"Riga gets",v:s.pay,c:"var(--red)"}], tot=d3.sum(data,d=>d.v);
+/* ---------- profit per piece: Myntra payment report + Product Master cost (Column U) + Myntra Ads ---------- */
+const UE = __UE__;
+const UES = UE ? UE.skus.map(([k,n,ret,sp,fee,gst,tcs,ads,cost])=>{const ad=ads/n,tax=gst+tcs,c=cost??0,pre=sp-fee-tax-c;return{k,n,ret,sp,fee,tax,ad,ads,cost:c,noCost:cost==null,pre,p:pre-ad};}) : [];
+const ueTot=(()=>{const s=f=>d3.sum(UES,d=>d[f]*d.n),t={n:d3.sum(UES,d=>d.n),ret:d3.sum(UES,d=>d.ret),sp:s("sp"),fee:s("fee"),tax:s("tax"),cost:s("cost"),ads:d3.sum(UES,d=>d.ads)};t.pre=t.sp-t.fee-t.tax-t.cost;t.p=t.pre-t.ads;return t;})();
+const UEMAP=new Map(UES.map(d=>[d.k,d]));
+const sinr=v=>(v<0?"−":"+")+inr(Math.abs(v));
+const minr=v=>(v<0?"−":"")+inr(Math.abs(v));
+function ueNote(){
+  const el=document.getElementById("ueNote");
+  if(!UE){el.textContent="No payment report loaded yet, so profit can't be shown.";return;}
+  el.innerHTML=`Built from the Myntra payment report (${fmtD(UE.from)} – ${fmtD(UE.to)}, ${ueTot.n} pieces), product cost from Column U of the Riga Product Master (newest row of each SKU) and ad spend from Myntra Ads (${UE.adMeta.period}). It does not change with the filters above. ${ueTot.ret} pieces are on their way back as returns; the extra cost of a return is not counted yet.`;
+}
+/* waterfall: selling price -> fee -> GST -> cost -> profit before ads -> ads -> profit */
+function money(){
+  if(!UE)return; const t=ueTot, w=W("money"), rh=52, lw=170, lo=Math.min(0,t.p), x=d3.scaleLinear([lo,t.sp||1],[lw,w-100]);
+  const L1=t.sp-t.fee, L2=L1-t.tax;
+  const data=[{k:"Selling price",a:0,b:t.sp,c:"var(--ink)",n:`${t.n} pieces · what customers paid`},
+    {k:"− Myntra fee",a:L1,b:t.sp,c:"var(--org)",n:`${inr(t.fee/t.n)} an order, shipping inside`},
+    {k:"− GST + TCS",a:L2,b:L1,c:"#d9c6c9",n:"3% GST is inside the price"},
+    {k:"− Product cost",a:t.pre,b:L2,c:"#c0566a",n:"Column U, Product Master"},
+    {k:"Profit before ads",a:0,b:t.pre,c:"#5c9e74",n:pct(t.sp?t.pre/t.sp:0)+" of sales"},
+    {k:"− Ads",a:t.p,b:t.pre,c:"var(--pend)",n:`${inr(t.ads)} spent on these products`},
+    {k:"Profit after ads",a:Math.min(0,t.p),b:Math.max(0,t.p),c:t.p<0?"var(--bad)":"var(--ok)",n:`${minr(t.p/t.n)} a piece`,v:t.p}];
+  const svg=d3.select("#money").selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",data.length*rh+8);
+  const g=svg.selectAll("g.r").data(data,d=>d.k).join(e=>{const g=e.append("g").attr("class","r");g.append("text").attr("class","lab").attr("y",rh/2-6).attr("dy",".35em");g.append("text").attr("class","note").attr("y",rh/2+10).attr("dy",".35em").style("font","500 11px DM Sans").style("fill","var(--mute)");g.append("rect").attr("class","b").attr("y",8).attr("height",rh-16).attr("rx",5).attr("width",0);g.append("text").attr("class","val").attr("y",rh/2).attr("dy",".35em");g.append("rect").attr("class","hit").attr("height",rh).attr("fill","transparent");return g;});
+  g.attr("transform",(d,i)=>`translate(0,${i*rh})`);
+  const end=d=>d.k==="Profit after ads";
+  g.select("text.lab").text(d=>d.k).style("font",d=>end(d)?"800 14px Unbounded":"600 13px DM Sans").style("fill",d=>end(d)?(t.p<0?"var(--bad)":"var(--ok)"):"var(--ink)");
+  g.select("text.note").text(d=>d.n);
+  g.select("rect.b").attr("fill",d=>d.c).attr("x",d=>x(d.a)).transition(T()).delay((d,i)=>i*160).attr("width",d=>Math.max(2,x(d.b)-x(d.a)));
+  g.select("text.val").style("font","700 13px DM Sans").style("fill",d=>end(d)&&t.p<0?"var(--bad)":"var(--ink)").transition(T2()).delay((d,i)=>i*160).attr("x",d=>x(d.b)+8)
+    .tween("t",function(d){const v=d.v??(d.b-d.a),i=d3.interpolate(this._v||0,v);this._v=v;return t=>this.textContent=minr(i(t));});
+  g.select("rect.hit").attr("width",w).on("mousemove",(e,d)=>showTip(e,d.k.replace("− ",""),[["Amount",minr(d.v??(d.b-d.a))],["Per piece",minr((d.v??(d.b-d.a))/t.n)],["Of selling price",pct(t.sp?(d.v??(d.b-d.a))/t.sp:0)]])).on("mouseleave",hideTip);
+}
+function donut(){
+  if(!UE)return; const t=ueTot, w=W("donut"), h=270, r=Math.min(w,h)/2-10;
+  const data=[{k:"Myntra fee",v:t.fee,c:"var(--org)"},{k:"GST + TCS",v:t.tax,c:"#d9c6c9"},{k:"Product cost",v:t.cost,c:"#c0566a"},{k:"Ads",v:t.ads,c:"var(--pend)"},{k:"Profit",v:Math.max(0,t.p),c:"var(--ok)"}], tot=d3.sum(data,d=>d.v);
   const svg=d3.select("#donut").selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",h);
   const g=svg.selectAll("g.d").data([0]).join("g").attr("class","d").attr("transform",`translate(${w/2},${h/2})`);
   const arc=d3.arc().innerRadius(r*.66).outerRadius(r).cornerRadius(6).padAngle(.02), arcH=d3.arc().innerRadius(r*.66).outerRadius(r+8).cornerRadius(6).padAngle(.02), pie=d3.pie().value(d=>d.v).sort(null);
   g.selectAll("path").data(pie(data),d=>d.data.k).join(e=>e.append("path").each(function(){this._c={startAngle:0,endAngle:0};}))
     .attr("fill",d=>d.data.c).attr("stroke","var(--card)").attr("stroke-width",2)
-    .on("mousemove",(e,d)=>showTip(e,d.data.k,[["Amount",inr(d.data.v)],["Of every ₹100 MRP","₹"+Math.round(tot?d.data.v/tot*100:0)]]))
+    .on("mousemove",(e,d)=>showTip(e,d.data.k,[["Amount",inr(d.data.v)],["Of every ₹100 sold","₹"+Math.round(t.sp?d.data.v/t.sp*100:0)]]))
     .on("mouseenter",function(e,d){d3.select(this).transition().duration(250).attr("d",arcH(d));})
     .on("mouseleave",function(e,d){hideTip();d3.select(this).transition().duration(300).attr("d",arc(d));})
     .transition().duration(RM?0:1600).ease(d3.easeBounceOut).attrTween("d",function(d){const i=d3.interpolate(this._c,d);this._c=i(1);return t=>arc(i(t));});
-  const sh=tot?s.pay/tot*100:0, big=g.selectAll("text.big").data([0]).join("text").attr("class","big").attr("text-anchor","middle").attr("dy","-.05em").style("font",`800 ${r*.36}px Unbounded`).style("fill","var(--red)");
-  big.transition().duration(RM?0:1600).tween("t",function(){const i=d3.interpolate(this._v||0,sh);this._v=sh;return t=>this.textContent="₹"+Math.round(i(t));});
-  g.selectAll("text.sm").data([0]).join("text").attr("class","sm").attr("text-anchor","middle").attr("dy","1.6em").style("font","600 13px DM Sans").text("to Riga per ₹100");
+  const sh=t.sp?t.p/t.sp*100:0, big=g.selectAll("text.big").data([0]).join("text").attr("class","big").attr("text-anchor","middle").attr("dy","-.05em").style("font",`800 ${r*.34}px Unbounded`).style("fill",sh<0?"var(--bad)":"var(--ok)");
+  big.transition().duration(RM?0:1600).tween("t",function(){const i=d3.interpolate(this._v||0,sh);this._v=sh;return t=>this.textContent=(i(t)<0?"−₹":"₹")+Math.abs(Math.round(i(t)));});
+  g.selectAll("text.sm").data([0]).join("text").attr("class","sm").attr("text-anchor","middle").attr("dy","1.6em").style("font","600 13px DM Sans").text(sh<0?"lost per ₹100":"profit per ₹100");
 }
-/* waterfall: MRP -> discount -> customer paid -> Myntra keeps -> payout */
-function money(rows){
-  const s=splitOf(rows), w=W("money"), rh=58, lw=150, h=5*rh+8, x=d3.scaleLinear([0,s.mrp||1],[lw,w-110]);
-  const data=[{k:"MRP",a:0,b:s.mrp,c:"var(--ink)",n:`${s.n} kept orders`},{k:"− Discount",a:s.paid,b:s.mrp,c:"#d9c6c9",n:pct(s.mrp?s.disc/s.mrp:0)+" off MRP"},{k:"Customer paid",a:0,b:s.paid,c:"#c0566a",n:"what buyers paid"},{k:"− Myntra keeps",a:s.pay,b:s.paid,c:"var(--org)",n:pct(s.paid?s.myn/s.paid:0)+" of what they paid"},{k:"Riga payout",a:0,b:s.pay,c:"var(--red)",n:pct(s.mrp?s.pay/s.mrp:0)+" of MRP"}];
-  const svg=d3.select("#money").selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",h);
-  const g=svg.selectAll("g.r").data(data,d=>d.k).join(e=>{const g=e.append("g").attr("class","r");g.append("text").attr("class","lab").attr("y",rh/2-6).attr("dy",".35em");g.append("text").attr("class","note").attr("y",rh/2+10).attr("dy",".35em").style("font","500 11px DM Sans").style("fill","var(--mute)");g.append("rect").attr("class","b").attr("y",8).attr("height",rh-16).attr("rx",5).attr("width",0);g.append("text").attr("class","val").attr("y",rh/2).attr("dy",".35em");g.append("rect").attr("class","hit").attr("height",rh).attr("fill","transparent");return g;});
+/* one stacked bar per SKU: fee | tax | cost | ads | profit, with the selling price marked */
+function paysku(){
+  if(!UE)return; const data=[...UES].sort((a,b)=>b.p-a.p), w=W("paysku"), lw=Math.min(150,w*.3), rw=86, rh=40, h=data.length*rh+24;
+  const x=d3.scaleLinear([0,d3.max(data,d=>Math.max(d.sp,d.fee+d.tax+d.cost+d.ad))||1],[lw,w-rw]);
+  const segs=d=>{let a=0;return[["Myntra fee",d.fee,"var(--org)"],["GST + TCS",d.tax,"#d9c6c9"],["Product cost",d.cost,"#c0566a"],["Ads per piece",d.ad,"var(--pend)"],["Profit",Math.max(0,d.p),"var(--ok)"]].map(([k,v,c])=>{const s={k,a,b:a+v,c};a+=v;return s;});};
+  const svg=d3.select("#paysku").selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",h);
+  const g=svg.selectAll("g.r").data(data,d=>d.k).join(e=>{const g=e.append("g").attr("class","r");g.append("text").attr("class","lab").attr("y",rh/2-6).attr("dy",".35em").style("font","700 13px DM Sans");g.append("text").attr("class","note").attr("y",rh/2+9).attr("dy",".35em").style("font","500 11px DM Sans").style("fill","var(--mute)");g.append("g").attr("class","segs");g.append("line").attr("class","pl").attr("y1",3).attr("y2",rh-3).attr("stroke","var(--ink)").attr("stroke-width",2);g.append("text").attr("class","val").attr("y",rh/2).attr("dy",".35em").attr("text-anchor","end").style("font","800 14px Unbounded");g.append("rect").attr("class","hit").attr("height",rh).attr("fill","transparent");return g;});
   g.attr("transform",(d,i)=>`translate(0,${i*rh})`);
-  g.select("text.lab").text(d=>d.k).style("font",d=>d.k==="Riga payout"?"800 14px Unbounded":"600 13px DM Sans").style("fill",d=>d.k==="Riga payout"?"var(--red)":"var(--ink)");
-  g.select("text.note").text(d=>d.n);
-  g.select("rect.b").attr("fill",d=>d.c).attr("x",d=>x(d.a)).transition(T()).delay((d,i)=>i*180).attr("width",d=>Math.max(2,x(d.b)-x(d.a)));
-  g.select("text.val").style("font","700 13px DM Sans").transition(T2()).delay((d,i)=>i*180).attr("x",d=>x(d.b)+8).tween("t",function(d){const v=d.b-d.a,i=d3.interpolate(this._v||0,v);this._v=v;return t=>this.textContent=inr(i(t));});
-  g.select("rect.hit").attr("width",w).on("mousemove",(e,d)=>showTip(e,d.k.replace("− ",""),[["Amount",inr(d.b-d.a)],["Share of MRP",pct(s.mrp?(d.b-d.a)/s.mrp:0)]])).on("mouseleave",hideTip);
+  g.select("text.lab").text(d=>d.k);
+  g.select("text.note").text(d=>`${d.n} pcs · sells at ${inr(d.sp)}`);
+  g.select("g.segs").selectAll("rect").data(d=>segs(d)).join(e=>e.append("rect").attr("y",9).attr("height",rh-18).attr("width",0)).attr("fill",s=>s.c)
+    .transition(T()).delay((s,i)=>i*120).attr("x",s=>x(s.a)).attr("width",s=>Math.max(0,x(s.b)-x(s.a)));
+  g.select("line.pl").attr("x1",d=>x(d.sp)).attr("x2",d=>x(d.sp));
+  g.select("text.val").attr("x",w-4).text(d=>sinr(d.p)).style("fill",d=>d.p<0?"var(--bad)":"var(--ok)");
+  g.select("rect.hit").attr("width",w).on("mousemove",(e,d)=>showTip(e,`${d.k} · per piece`,[["Selling price",inr(d.sp)],["Myntra fee",inr(d.fee)],["GST + TCS",inr(d.tax)],["Product cost",d.noCost?"not in sheet":inr(d.cost)],["Before ads",minr(d.pre)],["Ads per piece",inr(d.ad)],["Profit",sinr(d.p)],["Margin",pct(d.sp?d.p/d.sp:0)]])).on("mouseleave",hideTip);
+}
+function adsku(){
+  if(!UE)return; const data=UE.ads.filter(a=>a[1]>0).map(([k,v,u])=>{const s=UEMAP.get(k),bad=s&&s.ad>s.pre;return{k,v,u,s,color:!s?"#cc8a95":bad?"var(--bad)":"var(--red)",extra:s?` · ${inr(s.ad)}/pc`:" · no sale yet"};}).sort((a,b)=>b.v-a.v);
+  hbars("adsku",data,{lw:Math.min(130,W("adsku")*.3),rh:28,fmt:inr,tip:d=>[["Ad spend",inr(d.v)],["Sold by ads (Myntra count)",d.u],["Pieces sold (all)",d.s?d.s.n:0],["Ads per piece",d.s?inr(d.s.ad):"—"],["Earns before ads",d.s?minr(d.s.pre)+" a piece":"—"]]});
+}
+function adacc(){
+  if(!UE)return; const m=UE.adMeta, roi=m.spend?m.revenue/m.spend:0, used=m.freeTotal-m.freeLeft;
+  document.getElementById("adacc").innerHTML=`<div class="adacc">
+    <div class="row"><span>Spent (${m.period})</span><b>${inr(m.spend)}</b></div>
+    <div class="row"><span>Sales Myntra gives to ads</span><b>${inr(m.revenue)}</b></div>
+    <div class="row"><span>Sales for every ₹1 of ads</span><b style="color:${roi<(ueTot.pre?ueTot.sp/ueTot.pre:9)?"var(--bad)":"var(--ok)"}">₹${roi.toFixed(2)}</b></div>
+    <div class="row"><span>Pieces sold through ads</span><b>${m.units}</b></div>
+    <div><div class="row" style="border:0"><span>Free ad credits left</span><b>${inr(m.freeLeft)}</b></div><div class="fill"><i style="width:${m.freeTotal?m.freeLeft/m.freeTotal*100:0}%"></i></div>
+    <p class="q" style="margin-top:8px">${inr(used)} of the ${inr(m.freeTotal)} free credits are used. Ads are paid from these right now, so no cash has gone yet. When they run out, the ad cost becomes real money.</p></div></div>`;
 }
 /* status */
 function status(rows){
@@ -761,14 +820,6 @@ function price(rows){
   g.select("circle").attr("fill",d=>col(d.k)).attr("fill-opacity",.82).attr("stroke","var(--card)").attr("stroke-width",2).transition(T()).attr("r",d=>r(d.val));
   g.select("text").attr("dy",d=>-r(d.val)-6).text(d=>d.k);
   d3.select("#price").selectAll("div.legend").data([0]).join("div").attr("class","legend").style("margin-top","8px").html([...new Set(data.map(d=>catOf(d.k)))].sort((a,b)=>CATORDER(a)-CATORDER(b)).map(c=>`<span><i style="background:${catColor(c)}"></i>${c}</span>`).join(""));
-}
-function discsku(rows){
-  const data=d3.rollups(rows,v=>{const m=d3.sum(v,r=>r.mrp);return{n:v.length,m,p:d3.sum(v,r=>r.val)};},r=>r.sku).map(([k,o])=>({k,label:k,...o,v:o.m?1-o.p/o.m:0,color:"#c0566a"})).sort((a,b)=>b.v-a.v);
-  hbars("discsku",data,{lw:80,rh:28,fmt:pct,tip:d=>[["Orders",d.n],["Avg MRP",inr(d.m/d.n)],["Avg customer paid",inr(d.p/d.n)],["Discount",pct(d.v)]]});
-}
-function paysku(rows){
-  const data=d3.rollups(rows.filter(r=>!LOST(r.stat)),v=>({n:v.length,m:d3.sum(v,r=>r.mrp),p:d3.sum(v,r=>r.val),y:d3.sum(v,r=>r.pay)}),r=>r.sku).map(([k,o])=>({k,label:nm(k)===k?k:(nm(k)===k?k:`${k} · ${nm(k)}`),...o,v:o.y/o.n,extra:`  per piece · ${pct(o.m?o.y/o.m:0)} of MRP`})).sort((a,b)=>b.y-a.y);
-  hbars("paysku",data,{lw:Math.min(260,W("paysku")*.4),fmt:inr,tip:d=>[["Kept orders",d.n],["MRP / piece",inr(d.m/d.n)],["Customer paid / piece",inr(d.p/d.n)],["Payout / piece",inr(d.v)],["Total payout",inr(d.y)]]});
 }
 function matrix(rows){
   const skus=d3.rollups(rows,v=>v.length,r=>r.sku).sort((a,b)=>b[1]-a[1]).map(d=>d[0]);
@@ -858,24 +909,25 @@ function insights(rows){
   if(!n){el.innerHTML=`<div class="insc"><p>No orders match these filters.</p></div>`;return;}
   const val=d3.sum(all,r=>r.val), skus=d3.rollups(all,v=>({n:v.length,val:d3.sum(v,r=>r.val),c:v.filter(r=>LOST(r.stat)).length}),r=>r.sku).sort((a,b)=>b[1].n-a[1].n);
   const [hk,h]=skus[0], heroShare=h.n/n;
-  const canc=all.filter(r=>LOST(r.stat)).length, cr=canc/n, s=splitOf(all);
+  const canc=all.filter(r=>LOST(r.stat)).length, cr=canc/n;
   const reg=d3.rollups(all,v=>v.length,r=>r.region).sort((a,b)=>b[1]-a[1]), st=d3.rollups(all,v=>v.length,r=>r.state).sort((a,b)=>b[1]-a[1]);
   const top4=st.slice(0,4), top4s=d3.sum(top4,d=>d[1])/n;
   const rest=skus.slice(1), restN=d3.sum(rest,d=>d[1].n), restC=d3.sum(rest,d=>d[1].c);
   const worst=skus.filter(([k,o])=>o.n>=3).map(([k,o])=>[k,o.c/o.n,o]).sort((a,b)=>b[1]-a[1])[0];
   const notShipped=all.filter(r=>r.stat==="PENDING"||r.stat==="PACKED").length, del=all.filter(r=>isDel(r.stat)).length, onWay=all.filter(r=>r.stat==="SHIPPED").length;
-  const ps=d3.rollups(all.filter(r=>!LOST(r.stat)),v=>({n:v.length,m:d3.sum(v,r=>r.mrp),y:d3.sum(v,r=>r.pay)}),r=>r.sku).filter(d=>d[1].n>=2&&d[1].m).map(([k,o])=>[k,o.y/o.m,o]).sort((a,b)=>a[1]-b[1]);
+  const losers=UES.filter(d=>d.p<0).sort((a,b)=>a.p*a.n-b.p*b.n), adEat=UES.filter(d=>d.pre>0&&d.p<0), best=[...UES].sort((a,b)=>b.p-a.p)[0];
   const cards=[
     [skus.length>1&&heroShare<.4?"A spread-out start":"One hero leads",`<b>${hk}</b> (${nm(hk)}) brings <b>${pct(heroShare)}</b> of Myntra orders (${h.n} of ${n}). ${rest.length} other SKUs share the rest.`,
      heroShare<.4?`No single product carries Myntra yet. Watch which 2–3 SKUs pull ahead over the next weeks and put stock and photos behind them first.`:`Keep the hero in stock and well rated, then lift the next 2 SKUs so one product does not carry the whole channel.`],
     (()=>{const cs=d3.rollups(all,v=>({n:v.length,val:d3.sum(v,r=>r.val)}),r=>r.cat).sort((a,b)=>b[1].n-a[1].n);const [ck,co]=cs[0];
       return [`${ck} lead on Myntra`,`${ck} bring <b>${pct(co.n/n)}</b> of orders and ${pct(co.val/val)} of what customers paid.${cs.length>1?" "+cs.slice(1).map(c=>`${c[0]}: ${c[1].n} orders (${pct(c[1].n/n)})`).join(", ")+".":""}`,
         `Compare this split with the Meesho page: if ${ck} lead on both, they are Riga's core; if not, list more of what Myntra buyers pick.`];})(),
-    ["Where the ₹ goes",`From <b>${inr(s.mrp)}</b> of MRP on kept orders, customers got <b>${pct(s.mrp?s.disc/s.mrp:0)}</b> off, paid ${inr(s.paid)}, and Riga's payout is <b>${inr(s.pay)}</b> (${pct(s.paid?s.pay/s.paid:0)} of what they paid).`,
-     `Check your payout per piece against product + packing cost for each SKU below. Any SKU whose payout is close to its cost needs a higher price or a smaller discount.`],
-    ps.length?[`Lowest payout: ${ps[0][0]}`,`${ps[0][0]} (${nm(ps[0][0])}) pays Riga only <b>${pct(ps[0][1])}</b> of its MRP (about ${inr(ps[0][2].y/ps[0][2].n)} a piece).${ps.length>1?` The best is ${ps[ps.length-1][0]} at ${pct(ps[ps.length-1][1])}.`:""}`,
-     `Look at this SKU's discount and price band on Myntra. A small price change here can move the payout more than any ad.`]:null,
-    [`${reg[0][0]} India is the stronghold`,`<b>${reg[0][0]}</b> India gives ${pct(reg[0][1]/n)} of orders. Top states are ${top4.map(d=>`${d[0]} (${d[1]})`).join(", ")}, which together make ${pct(top4s)}.`,
+    UE?[ueTot.p<0?"Myntra loses money right now":"Myntra makes money",`After Myntra's fee, GST, product cost and ads, the ${ueTot.n} pieces in the payment report made <b>${minr(ueTot.p)}</b> (${minr(ueTot.p/ueTot.n)} a piece). Before ads they made <b>${minr(ueTot.pre)}</b>, so ads took ${inr(ueTot.ads)}.`,
+     `The ad money is free credit for now. Use it to learn which products sell well with ads, but plan as if it were real cash: the products below must pay for their own ads before the credits run out.`]:null,
+    losers.length?[`${losers.length} product${losers.length>1?"s":""} lose money each sale`,`${losers.slice(0,4).map(d=>`<b>${d.k}</b> ${sinr(d.p)}`).join(", ")} a piece.${adEat.length?` ${adEat.map(d=>d.k).join(", ")} ${adEat.length>1?"make":"makes"} money before ads, and the ads take it away.`:""}`,
+     `For products that lose money even before ads (cost too high for the price), raise the price or stop pushing them. For the rest, cut their ad bid or pause the ad until the cost per piece falls.`]:null,
+    best?[`Best earner: ${best.k}`,`<b>${best.k}</b> (${nm(best.k)}) makes <b>${sinr(best.p)}</b> a piece after everything, at ${inr(best.sp)} selling price.`,
+     `Put more of the ad money behind ${best.k} and products like it: good price, low cost.`]:null,    [`${reg[0][0]} India is the stronghold`,`<b>${reg[0][0]}</b> India gives ${pct(reg[0][1]/n)} of orders. Top states are ${top4.map(d=>`${d[0]} (${d[1]})`).join(", ")}, which together make ${pct(top4s)}.`,
      `When you start Myntra ads, target these states first.`],
     ["Losses to watch",`<b>${pct(cr)}</b> of orders were lost so far (${canc}: cancelled, returned or RTO).${worst&&worst[1]>0?` The worst SKU is ${worst[0]} at ${pct(worst[1])} (${worst[2].c} of ${worst[2].n}).`:""}`,
      `Myntra returns come up to about 2 weeks after delivery, so this number will rise. Keep an eye on it each update; Myntra buyers return more when photos or size do not match.`],
@@ -888,8 +940,8 @@ function insights(rows){
 
 /* tables */
 function tables(rows){
-  const sk=d3.rollups(rows,v=>v,r=>r.sku).map(([k,v])=>{const top=d3.rollups(v,x=>x.length,r=>r.state).sort((a,b)=>b[1]-a[1])[0],kept=v.filter(r=>!LOST(r.stat));return{k,n:v.length,val:d3.sum(v,r=>r.val),pay:d3.sum(kept,r=>r.pay),c:v.length-kept.length,top:top?`${top[0]} (${top[1]})`:"—",p:[...new Set(v.map(r=>"₹"+r.mrp))].join(", ")};}).sort((a,b)=>b.n-a.n);
-  document.getElementById("tblSku").innerHTML=`<table><thead><tr><th>SKU</th><th>Product</th><th>MRP</th><th class="n">Orders</th><th class="n">Customers paid</th><th class="n">Your payout</th><th class="n">Lost %</th><th>Top state</th></tr></thead><tbody>${sk.map(d=>`<tr><td><b>${d.k}</b></td><td>${nm(d.k)}</td><td>${d.p}</td><td class="n">${d.n}</td><td class="n">${inr(d.val)}</td><td class="n">${inr(d.pay)}</td><td class="n">${pct(d.c/d.n)}</td><td>${d.top}</td></tr>`).join("")}</tbody></table>`;
+  const sk=d3.rollups(rows,v=>v,r=>r.sku).map(([k,v])=>{const top=d3.rollups(v,x=>x.length,r=>r.state).sort((a,b)=>b[1]-a[1])[0],kept=v.filter(r=>!LOST(r.stat));return{k,n:v.length,val:d3.sum(v,r=>r.val),pay:d3.sum(kept,r=>r.pay),c:v.length-kept.length,top:top?`${top[0]} (${top[1]})`:"—",u:UEMAP.get(k)};}).sort((a,b)=>b.n-a.n);
+  document.getElementById("tblSku").innerHTML=`<table><thead><tr><th>SKU</th><th>Product</th><th class="n">Orders</th><th class="n">Customers paid</th><th class="n">Your payout</th><th class="n">Profit / piece</th><th class="n">Lost %</th><th>Top state</th></tr></thead><tbody>${sk.map(d=>`<tr><td><b>${d.k}</b></td><td>${nm(d.k)}</td><td class="n">${d.n}</td><td class="n">${inr(d.val)}</td><td class="n">${inr(d.pay)}</td><td class="n" style="font-weight:700;color:${d.u?(d.u.p<0?"var(--bad)":"var(--ok)"):"var(--mute)"}">${d.u?sinr(d.u.p):"—"}</td><td class="n">${pct(d.c/d.n)}</td><td>${d.top}</td></tr>`).join("")}</tbody></table>`;
   const ct=d3.rollups(rows,v=>v,r=>r.cat).map(([k,v])=>{const kept=v.filter(r=>!LOST(r.stat));return{k,n:v.length,val:d3.sum(v,r=>r.val),pay:d3.sum(kept,r=>r.pay),c:v.length-kept.length,s:new Set(v.map(r=>r.sku)).size};}).sort((a,b)=>b.n-a.n);
   document.getElementById("tblCat").innerHTML=`<table><thead><tr><th>Category</th><th class="n">SKUs</th><th class="n">Orders</th><th class="n">Customers paid</th><th class="n">Avg order</th><th class="n">Your payout</th><th class="n">Lost %</th></tr></thead><tbody>${ct.map(d=>`<tr><td><b>${d.k}</b></td><td class="n">${d.s}</td><td class="n">${d.n}</td><td class="n">${inr(d.val)}</td><td class="n">${inr(d.val/d.n)}</td><td class="n">${inr(d.pay)}</td><td class="n">${pct(d.c/d.n)}</td></tr>`).join("")}</tbody></table>`;
   const st=d3.rollups(rows,v=>v,r=>r.state).map(([k,v])=>({k,reg:v[0].region,n:v.length,val:d3.sum(v,r=>r.val),c:v.filter(r=>LOST(r.stat)).length})).sort((a,b)=>b.n-a.n);
@@ -897,11 +949,11 @@ function tables(rows){
 }
 
 const seen=new Set();
-const CHARTS={money,donut,paysku,map:r=>{map(r);regions(r);states(r);},daily,weekday,cats,catdate,status:()=>status(rowsF()),sku,cancel,price,discsku,matrix,bell1,bell2};
+const CHARTS={money,donut,paysku,adsku,adacc,map:r=>{map(r);regions(r);states(r);},daily,weekday,cats,catdate,status:()=>status(rowsF()),sku,cancel,price,matrix,bell1,bell2};
 function drawChart(id){const r=rowsF();CHARTS[id](r);}
 function render(){
   const rows=rowsF();
-  kpis(rows); insights(rows); tables(rows);
+  kpis(rows); insights(rows); tables(rows); ueNote();
   Object.keys(CHARTS).forEach(id=>{if(seen.has(id)||RM)drawChart(id);});
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
@@ -913,7 +965,7 @@ document.getElementById("file").addEventListener("change",e=>{
   const file=e.target.files[0]; if(!file)return; const rd=new FileReader();
   rd.onload=()=>{const [h,...rs]=parseCSV(rd.result); const ix=n=>h.findIndex(x=>x.trim().toLowerCase()===n);
     const I={id:ix("order line id"),d:ix("created on"),st:ix("order status"),sku:ix("seller sku code"),state:ix("state"),paid:ix("final amount"),mrp:ix("total mrp"),pay:ix("seller price"),del:ix("delivered on"),rto:ix("rto creation date"),ret:ix("return creation date"),lost:ix("lost date"),canc:ix("cancelled on")};
-    if(I.d<0||I.sku<0||I.st<0||I.paid<0){alert("This does not look like a Myntra MDirect orders report (missing created on / seller sku code / order status / final amount).");return;}
+    if(I.d<0||I.sku<0||I.st<0||I.paid<0){document.getElementById("period").textContent="This does not look like a Myntra MDirect orders report (missing created on / seller sku code / order status / final amount).";return;}
     const g=(r,k)=>I[k]<0?"":(r[I[k]]||"").trim(), by=new Map();
     rs.filter(r=>r.length>10&&g(r,"d")).forEach((r,i)=>by.set(g(r,"id")||i,r));
     const out=[...by.values()].map(r=>[g(r,"d").slice(0,10),myntraStat(g(r,"st"),g(r,"del"),g(r,"rto"),g(r,"ret"),g(r,"lost"),g(r,"canc")),g(r,"state"),g(r,"sku"),+g(r,"paid")||0,+g(r,"mrp")||0,+g(r,"pay")||0]);
